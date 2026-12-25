@@ -8,6 +8,9 @@
 
 # Tiling Shell #
 
+> [!NOTE]
+> This branch builds **Tiling Shell Custom**, a personal variant of [Tiling Shell](https://github.com/domferr/tilingshell) by Domenico Ferraro and its contributors. See [what is different](#tiling-shell-custom). Everything else in this document comes from upstream.
+
 This is a Gnome Shell extension implementing modern windows tiling system by extending GNOME's default 2 columns to any layout you want! Can be installed on Gnome Shells from **42 to 51** on X11 and Wayland: the most recent GNOME Shell is supported, and older releases will include all the features and bug fixes!
 
 - 🤩 First and only extension that provides Windows 11's **snap assistant**
@@ -183,6 +186,88 @@ Yes. From the extension's preferences you find a section called Windows Suggesti
 
 <p align="right"><b>Go to Usage</b> <a href="#usage">⬆️</a></p>
 
+## Tiling Shell Custom
+
+Tiling Shell Custom (`tilingshell@lazarkrstic.com`) can be installed next to the official extension. It has its own settings, and official updates don't affect it. Enable only one of the two at a time: the commands below take care of it.
+
+### Differences from upstream
+
+- **Top edge.** Dragging a window to the middle of the top edge tiles it to the center column of the selected layout: the full-height area not touching the left or right edge of the screen. If several columns qualify, they are used together. This applies to the *Adaptive* and *Granular* modes. Layouts without a center column, such as two halves, still use the whole screen, and *Drag against top edge to maximize window* still has priority.
+- **Bottom edge.** Only the corners snap. Upstream keeps the corner selected while moving along the rest of the edge.
+- **Defaults.** *Adaptive* mode, and a *Quarter tiling activation area* of 20% instead of 40%. The middle 60% of a side edge selects the full column, instead of 20%.
+
+### Install
+
+Requires Node.js, `glib2-devel` and, for the development session, `mutter-devkit`.
+
+```bash
+npm install
+npm run build
+npm run install:extension   # copy the build to ~/.local/share/gnome-shell/extensions
+npm run settings:migrate    # optional, copy the settings of the official extension
+npm run use:custom          # disable the official extension and enable this one
+```
+
+Then log out and log in again. To update, run `npm run build` and `npm run install:extension`, then log out and log in again.
+
+`settings:migrate` copies layouts, selected layouts, keybindings and preferences, and never changes the official extension's settings. It leaves out the two defaults listed above. If Tiling Shell Custom already has settings, `npm run settings:migrate -- --force` replaces them.
+
+### Develop
+
+| Command | |
+| --- | --- |
+| `npm run dev:wayland` | Build, then run in a nested GNOME Shell with its own settings and files, kept in `.dev-session` |
+| `npm run logs` | Follow the messages of this extension in the current session |
+| `npm run lint` | Check the source code |
+| `npm run build:package` | Create the zip files to distribute |
+
+The nested session prints its messages to the terminal.
+
+### Roll back
+
+```bash
+npm run use:original
+```
+
+Then log out and log in again. Both extensions replace some GNOME settings while enabled: native edge tiling and the <kbd>Super</kbd> + arrow shortcuts. Use `use:custom` and `use:original` to switch, because they make sure that your own values are given back in between.
+
+If the desktop doesn't start, log in to a text console (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>) and run this from the repository:
+
+```bash
+dbus-run-session npm run use:original
+```
+
+Without the repository, turn off all the extensions and reset the GNOME settings to their defaults:
+
+```bash
+dbus-run-session bash -c '
+  gsettings set org.gnome.shell disable-user-extensions true
+  gsettings reset org.gnome.mutter edge-tiling
+  gsettings reset org.gnome.mutter.keybindings toggle-tiled-left
+  gsettings reset org.gnome.mutter.keybindings toggle-tiled-right
+  gsettings reset org.gnome.desktop.wm.keybindings maximize
+  gsettings reset org.gnome.desktop.wm.keybindings unmaximize'
+```
+
+### Update from upstream
+
+```bash
+git remote add upstream https://github.com/domferr/tilingshell.git   # only once
+git fetch upstream --tags
+git switch personal
+git merge <release tag>
+npm install && npm run lint && npm run build && npm run dev:wayland
+```
+
+When resolving conflicts, take the upstream version of the code and keep these values:
+
+- `resources/metadata.json`: `name`, `description`, `uuid`, `url`, `settings-schema` and `gettext-domain`. Take `version`, `version-name` and `shell-version` from upstream.
+- `resources/schemas`: the file name, `id` and `path`, plus the defaults of `edge-tiling-mode` and `quarter-tiling-threshold`.
+- The `tilingshell-custom` and `TilingShellCustom` identifiers in `gresources`, `src/dbus.ts`, `src/prefs.ts`, `src/settings`, `src/utils/logger.ts` and `src/utils/gjs.ts`. The last one is required to load both extensions in the same session.
+- `_getTopCenterSpan` and `canActivateEdgeTiling` in `src/components/tilingsystem/edgeTilingManager.ts`.
+
+To give up on a merge, run `git merge --abort`.
+
 ## Installation
 
 This extension is published on [extensions.gnome.org](https://extensions.gnome.org/extension/7065/tiling-shell/)! You can install from there or install manually. By installing from [extensions.gnome.org](https://extensions.gnome.org/extension/7065/tiling-shell/) you will always have the latest update.
@@ -208,7 +293,7 @@ npm run install:extension
 You can restart your GNOME shell e.g. logout then login, or restart in place with an `alt-F2` and entering `r` (X11 only) and enable the extension. Enjoy it!
 To enable via the command line you can run
 ```bash
-/usr/bin/gnome-extensions enable tilingshell@ferrarodomenico.com
+/usr/bin/gnome-extensions enable tilingshell@lazarkrstic.com
 ```
 
 To read the logs you can run
@@ -235,7 +320,7 @@ Feel free to submit [issues](https://github.com/domferr/tilingshell/issues/new/c
 
 ### How to add new keybindings
 
-1. Edit the file `resources/schemas/org.gnome.shell.extensions.tilingshell.gschema.xml` and add a new key with a name, default empty value and a summary. For example, add the following if the name is `highlight-current-window` and the summary is `Minimize all the other windows and show only the focused window`:
+1. Edit the file `resources/schemas/org.gnome.shell.extensions.tilingshell-custom.gschema.xml` and add a new key with a name, default empty value and a summary. For example, add the following if the name is `highlight-current-window` and the summary is `Minimize all the other windows and show only the focused window`:
 ```xml
 <key type="as" name="highlight-current-window">
   <default><![CDATA[['']]]></default>
