@@ -59,4 +59,7 @@ package-lock.json
 
 .vagrant
 
+# nested GNOME Shell session
+.dev-session/
+
 shexli-result.html
