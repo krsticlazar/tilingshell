@@ -148,7 +148,7 @@
             <description>Snap Assistant's threshold to enlarge, shrink, open and close it.</description>
         </key>
         <key name="quarter-tiling-threshold" type="u">
-            <default>40</default>
+            <default>20</default>
             <summary>Quarter tiling threshold</summary>
             <description>Threshold to trigger quarter tiling.</description>
         </key>
@@ -208,7 +208,7 @@
             <description>Suggests windows to occupy empty tiles when tiling to screen edges.</description>
         </key>
         <key name="edge-tiling-mode" type="s">
-            <default>'default'</default>
+            <default>'adaptive'</default>
             <summary>Edge tiling behavior</summary>
             <description>Controls how windows snap to screen edges:\n'default' (corners snap to quarters, edges to halves),\n'adaptive' (snap to layout tiles by column),\n'granular' (snap to exact tile under cursor).</description>
         </key>
