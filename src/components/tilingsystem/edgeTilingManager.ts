@@ -178,10 +178,13 @@ export default class EdgeTilingManager extends GObject.Object {
                 this._workArea.x +
                     this._workArea.width -
                     this._edgeTilingOffset ||
-            pointerPos.y >=
+            // there is nothing to snap to between the two bottom corners
+            (pointerPos.y >=
                 this._workArea.y +
                     this._workArea.height -
-                    this._edgeTilingOffset
+                    this._edgeTilingOffset &&
+                (pointerPos.x < this._bottomLeft.x + this._bottomLeft.width ||
+                    pointerPos.x >= this._bottomRight.x))
         );
     }
 
@@ -329,7 +332,10 @@ export default class EdgeTilingManager extends GObject.Object {
             return this._handleDefaultEdgeTiling(x, y, previewRect);
 
         if (isPointInsideRect({ x, y }, this._topCenter)) {
-            previewRect.width = this._workArea.width;
+            // Snap to the center column, if any, or to the whole work area
+            const { x: startX, width } = this._getTopCenterSpan();
+            previewRect.x = this._workArea.x + this._workArea.width * startX;
+            previewRect.width = this._workArea.width * width;
             previewRect.height = this._workArea.height;
             this._activeEdgeTile = this._topCenter;
         } else if (isPointInsideRect({ x, y }, this._leftCenter)) {
@@ -501,7 +507,10 @@ export default class EdgeTilingManager extends GObject.Object {
             return this._handleDefaultEdgeTiling(x, y, previewRect);
 
         if (isPointInsideRect({ x, y }, this._topCenter)) {
-            previewRect.width = this._workArea.width;
+            // Snap to the center column, if any, or to the whole work area
+            const { x: startX, width } = this._getTopCenterSpan();
+            previewRect.x = this._workArea.x + this._workArea.width * startX;
+            previewRect.width = this._workArea.width * width;
             previewRect.height = this._workArea.height;
             this._activeEdgeTile = this._topCenter;
         } else if (isPointInsideRect({ x, y }, this._leftCenter)) {
@@ -644,6 +653,30 @@ export default class EdgeTilingManager extends GObject.Object {
         return this._currentLayout.tiles.filter(
             (tile) => Math.abs(tile.x + tile.width - 1) < 0.01, // Tiles ending at x=1
         );
+    }
+
+    /**
+     * Horizontal span (0-1) covered when snapping to the middle of the top edge.
+     * It is the center column of the layout, made of the tiles touching neither
+     * the left nor the right edge. The whole width is returned when the top edge
+     * maximizes or when those tiles do not reach both the top and the bottom.
+     */
+    private _getTopCenterSpan(): { x: number; width: number } {
+        const wholeWidth = { x: 0, width: 1 };
+        if (!this._currentLayout || Settings.TOP_EDGE_MAXIMIZE)
+            return wholeWidth;
+
+        const tiles = this._currentLayout.tiles.filter(
+            (tile) => tile.x >= 0.01 && tile.x + tile.width <= 0.99,
+        );
+        const isFullHeight =
+            tiles.some((tile) => tile.y < 0.01) &&
+            tiles.some((tile) => tile.y + tile.height > 0.99);
+        if (!isFullHeight) return wholeWidth;
+
+        const startX = Math.min(...tiles.map((tile) => tile.x));
+        const endX = Math.max(...tiles.map((tile) => tile.x + tile.width));
+        return { x: startX, width: endX - startX };
     }
 
     private _createRectForColumnTiles(
