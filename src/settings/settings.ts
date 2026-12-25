@@ -169,7 +169,7 @@ export default class Settings {
         return (
             this._settings ??
             new Gio.Settings({
-                schema_id: 'org.gnome.shell.extensions.tilingshell',
+                schema_id: 'org.gnome.shell.extensions.tilingshell-custom',
             })
         );
     }

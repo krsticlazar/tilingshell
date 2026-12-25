@@ -6,11 +6,10 @@ export function registerGObjectClass<
     K,
     T extends { new (..._params: any[]): K },
 >(target: T, metaInfo: GObject.MetaInfo<unknown, unknown, unknown> = {}) {
-    // Always ensure a unique GTypeName
-    if (!metaInfo.GTypeName) {
-        // Prefix with something project-specific to avoid cross-extension conflicts
-        metaInfo.GTypeName = `TilingShell${target.name}`;
-    }
+    // GType names are global to the GNOME Shell process and are never released.
+    // Prefix all of them, so this extension can be loaded in the same session
+    // as the upstream one
+    metaInfo.GTypeName = `TilingShellCustom${metaInfo.GTypeName ?? target.name}`;
 
     // @ts-expect-error This is expected
     return GObject.registerClass<K, T>(metaInfo, target) as typeof target;

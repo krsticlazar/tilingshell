@@ -31,7 +31,7 @@ import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensio
 import * as Config from 'resource:///org/gnome/Shell/Extensions/js/misc/config.js';
 
 const debug = logger('prefs');
-const RESOURCES_PREFIX = "/org/gnome/Shell/Extensions/tilingshell"; // must match the prefix in resources.gresources.xml
+const RESOURCES_PREFIX = "/org/gnome/Shell/Extensions/tilingshell-custom"; // must match the prefix in resources.gresources.xml
 
 export default class TilingShellExtensionPreferences extends ExtensionPreferences {
     private GNOME_VERSION_MAJOR = Number(Config.PACKAGE_VERSION.split('.')[0]);
@@ -1057,7 +1057,7 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         if (this.metadata['version-name']) {
             footerGroup.add(
                 new Gtk.Label({
-                    label: `· Tiling Shell v${this.metadata['version-name']} ·`,
+                    label: `· ${this.metadata.name} v${this.metadata['version-name']} ·`,
                 }),
             );
         }
@@ -1268,8 +1268,8 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         try {
             Gio.DBus.session.call_sync(
                 'org.gnome.Shell',
-                '/org/gnome/Shell/Extensions/TilingShell',
-                'org.gnome.Shell.Extensions.TilingShell',
+                '/org/gnome/Shell/Extensions/TilingShellCustom',
+                'org.gnome.Shell.Extensions.TilingShellCustom',
                 'openLayoutEditor',
                 null,
                 null,

@@ -23,7 +23,7 @@ CPUS = 4
 MEMORY = 4096
 PROJECT_DIR = Pathname.new(__FILE__).realpath.dirname
 SYNCED_FOLDER = "/home/vagrant/#{PROJECT_DIR.basename}"
-UUID = "tilingshell@ferrarodomenico.com"
+UUID = "tilingshell@lazarkrstic.com"
 
 # Shared configuration for all GNOME VMs
 def configure_gnome_vm(vm_config, box_name)

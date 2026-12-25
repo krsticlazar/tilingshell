@@ -333,6 +333,12 @@ build({
     const generatedFiles = await glob(`${distDir}/**/*.js`, {});
     await preprocess(generatedFiles);
 
+    // name the message catalogs after the gettext domain declared in the metadata
+    const { 'gettext-domain': gettextDomain } = JSON.parse(fsSync.readFileSync(path.resolve(resourcesDir, 'metadata.json'), 'utf-8'));
+    (await glob(`${distDir}/locale/*/LC_MESSAGES/tilingshell.mo`)).forEach(file =>
+        fsSync.renameSync(file, path.resolve(path.dirname(file), `${gettextDomain}.mo`))
+    );
+
     // run both verifications in parallel
     console.log("   🔍", "Verifying imports...");
     const verification = Promise.all(generatedFiles.map(f => {
